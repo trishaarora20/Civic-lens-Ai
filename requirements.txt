@@ -10,3 +10,4 @@ Flask-Limiter==4.1.1
 email-validator==2.3.0
 Pillow==12.0.0
 WTForms==3.3.2
+click>=8.1.3

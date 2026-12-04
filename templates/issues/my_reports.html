@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}My reports - CivicLens AI{% endblock %}
+
+{% block content %}
+<main class="section-block">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <span class="eyebrow">Resident dashboard</span>
+        <h1 class="h2 fw-bold mt-2 mb-1">My reports</h1>
+        <p class="text-secondary mb-0">Reports submitted from your account.</p>
+      </div>
+      <a class="btn btn-accent" href="{{ url_for('issues.create_report') }}">Report an issue</a>
+    </div>
+
+    {% if reports %}
+    <div class="community-feed">
+      {% for report, comment_count in reports %}
+      <article class="report-card">
+        <div class="report-card-media">
+          {% if report.image_key %}
+          <img src="{{ url_for('issues.report_image', issue_id=report.id) }}"
+               alt="Photograph for {{ report.title }}" loading="lazy">
+          {% else %}
+          <div class="report-image-placeholder" role="img" aria-label="No photograph uploaded">
+            <span>No photo provided</span>
+          </div>
+          {% endif %}
+        </div>
+        <div class="report-card-body">
+          <div class="report-card-tags">
+            <span class="report-tag">{{ category_labels[report.category] }}</span>
+            <span class="report-tag report-severity">{{ report.severity|title }}</span>
+            <span class="report-status status-{{ report.status|replace('_', '-') }}">
+              {{ report.status|replace("_", " ")|title }}
+            </span>
+          </div>
+          <h2 class="h4 report-card-title">
+            <a href="{{ url_for('issues.report_detail', issue_id=report.id) }}">{{ report.title }}</a>
+          </h2>
+          <div class="report-description">
+            {% if report.description|length > 280 %}
+            <p>{{ report.description[:280] }}…</p>
+            <details>
+              <summary>Read full description</summary>
+              <p>{{ report.description[280:] }}</p>
+            </details>
+            {% else %}
+            <p>{{ report.description }}</p>
+            {% endif %}
+          </div>
+          <div class="report-card-meta">
+            <span>{{ report.locality ~ ", " if report.locality else "" }}{{ report.city }}</span>
+            <time datetime="{{ report.created_at.isoformat() }}">
+              {{ report.created_at.strftime("%b %d, %Y · %I:%M %p UTC") }}
+            </time>
+            <a class="report-comment-count"
+               href="{{ url_for('issues.report_detail', issue_id=report.id, _anchor='comments') }}">
+              {{ comment_count }} {{ "comment" if comment_count == 1 else "comments" }}
+            </a>
+          </div>
+          <div class="report-card-actions">
+            <a class="btn btn-sm btn-outline-primary"
+               href="{{ url_for('issues.report_detail', issue_id=report.id) }}">View</a>
+            {% if report.status == "pending" %}
+            <a class="btn btn-sm btn-outline-secondary"
+               href="{{ url_for('issues.edit_report', issue_id=report.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('issues.delete_report', issue_id=report.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <section class="feed-empty-state">
+      <div class="empty-state-icon" aria-hidden="true">+</div>
+      <h2>You have not submitted a report yet</h2>
+      <p>Your reports will appear here so you can keep track of them.</p>
+      <a class="btn btn-accent" href="{{ url_for('issues.create_report') }}">Create your first report</a>
+    </section>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

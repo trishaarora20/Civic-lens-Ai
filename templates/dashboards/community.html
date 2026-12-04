@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Community dashboard - CivicLens AI{% endblock %}
+
+{% block content %}
+<main class="section-block dashboard-page">
+  <div class="container">
+    <div class="dashboard-heading">
+      <div>
+        <span class="eyebrow">Community member portal</span>
+        <h1>Welcome, {{ current_user.first_name }}</h1>
+        <p>Track your reports and discover issues shared by the community.</p>
+      </div>
+      <a class="btn btn-accent" href="{{ url_for('issues.create_report') }}">Report an issue</a>
+    </div>
+
+    <div class="row g-3 dashboard-stat-grid">
+      <div class="col-6 col-lg-3">
+        <article class="dashboard-stat-card">
+          <span>Your reports</span>
+          <strong>{{ report_count }}</strong>
+        </article>
+      </div>
+      <div class="col-6 col-lg-3">
+        <article class="dashboard-stat-card">
+          <span>Pending</span>
+          <strong>{{ status_counts.get("pending", 0) }}</strong>
+        </article>
+      </div>
+      <div class="col-6 col-lg-3">
+        <article class="dashboard-stat-card">
+          <span>Under review</span>
+          <strong>{{ status_counts.get("under_review", 0) }}</strong>
+        </article>
+      </div>
+      <div class="col-6 col-lg-3">
+        <article class="dashboard-stat-card">
+          <span>Resolved</span>
+          <strong>{{ status_counts.get("resolved", 0) }}</strong>
+        </article>
+      </div>
+    </div>
+
+    <div class="portal-shortcuts mt-4">
+      <a href="{{ url_for('issues.public_reports') }}">Browse public reports</a>
+      <a href="{{ url_for('community.issue_map') }}">Explore the community map</a>
+      <a href="{{ url_for('issues.my_reports') }}">Open My Reports</a>
+    </div>
+
+    <section class="dashboard-panel mt-5">
+      <div class="dashboard-panel-heading">
+        <h2 class="h4 mb-0">Your recent reports</h2>
+        <a href="{{ url_for('issues.my_reports') }}">View all</a>
+      </div>
+      {% if recent_reports %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr><th>Report</th><th>Location</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for report in recent_reports %}
+            <tr>
+              <td>{{ report.title }}</td>
+              <td>{% if report.locality %}{{ report.locality }}, {% endif %}{{ report.city }}</td>
+              <td>
+                <span class="report-status status-{{ report.status|replace('_', '-') }}">
+                  {{ report.status|replace("_", " ")|title }}
+                </span>
+              </td>
+              <td><a href="{{ url_for('issues.report_detail', issue_id=report.id) }}">View</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="dashboard-empty-state">
+        <h3 class="h5">No reports yet</h3>
+        <p>When you submit a civic issue, you can follow its progress here.</p>
+        <a class="btn btn-accent" href="{{ url_for('issues.create_report') }}">Create your first report</a>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</main>
+{% endblock %}

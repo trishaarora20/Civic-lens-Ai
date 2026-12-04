@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "partials/password_field.html" import password_field %}
+
+{% block title %}Officer Login - CivicLens AI{% endblock %}
+{% block navigation %}{% include "partials/officer_navbar.html" %}{% endblock %}
+
+{% block content %}
+<main class="officer-auth-section">
+  <div class="container">
+    <div class="officer-auth-layout">
+      <section class="officer-auth-intro">
+        <span class="officer-kicker">CivicLens · secure staff access</span>
+        <h1>Officer Login</h1>
+        <p>Review community reports, record decisions and share progress updates.</p>
+        <ul>
+          <li>New officer access requests require administrator approval.</li>
+          <li>Admin-provisioned accounts change temporary passwords at first sign-in.</li>
+          <li>All report decisions are recorded in the platform audit history.</li>
+        </ul>
+      </section>
+      <section class="officer-login-card" aria-labelledby="officer-login-title">
+        <div class="officer-login-card-heading">
+          <span class="officer-brand-mark" aria-hidden="true">CL</span>
+          <div>
+            <span class="eyebrow">Officer portal</span>
+            <h2 id="officer-login-title">Sign in to review reports</h2>
+          </div>
+        </div>
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else category }}">{{ message }}</div>
+        {% endfor %}
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.email.label(class="form-label") }}
+            {{ form.email(class="form-control", placeholder="officer@example.com", autocomplete="username") }}
+            {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          {{ password_field(form.password, "officer-login-password", "current-password", "Enter your password") }}
+          <div class="mb-3">
+            <a class="small d-inline-block mt-2" href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+          </div>
+          <button class="btn btn-officer w-100" type="submit">Officer Login</button>
+        </form>
+        <p class="officer-login-switch">
+          Need officer access?
+          <a href="{{ url_for('auth.officer_register') }}">Request access</a>
+        </p>
+        <p class="officer-login-switch">
+          Community member?
+          <a href="{{ url_for('auth.community_login') }}">Go to Community Login</a>
+        </p>
+      </section>
+    </div>
+  </div>
+</main>
+{% endblock %}

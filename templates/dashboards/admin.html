@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+
+{% block title %}Admin dashboard - CivicLens AI{% endblock %}
+{% block navigation %}{% include "partials/admin_navbar.html" %}{% endblock %}
+
+{% block head %}
+{% if map_reports %}
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin="">
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<main class="section-block dashboard-page">
+  <div class="container">
+    <div class="dashboard-heading">
+      <div>
+        <span class="eyebrow">Administrator portal</span>
+        <h1>Platform overview</h1>
+        <p>Review officer access requests, manage accounts and review platform activity.</p>
+      </div>
+    </div>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert alert-{{ 'danger' if category == 'error' else category }}">{{ message }}</div>
+    {% endfor %}
+
+    {% if local_activation_url %}
+    <div class="alert alert-warning" role="status">
+      Local development activation link (share directly with the approved applicant;
+      it expires in 24 hours):
+      <a href="{{ local_activation_url }}">{{ local_activation_url }}</a>
+    </div>
+    {% endif %}
+
+    <div class="row g-3 dashboard-stat-grid">
+      <div class="col-6 col-md-4 col-xl-3">
+        <article class="dashboard-stat-card">
+          <span>Total Community users</span>
+          <strong>{{ community_user_count }}</strong>
+        </article>
+      </div>
+      <div class="col-6 col-md-4 col-xl-3">
+        <article class="dashboard-stat-card">
+          <span>Total reports submitted</span>
+          <strong>{{ report_count }}</strong>
+        </article>
+      </div>
+      {% for status, label in [
+        ("pending", "Pending reports"),
+        ("under_review", "Reports under review"),
+        ("in_progress", "Reports in progress"),
+        ("resolved", "Resolved reports")
+      ] %}
+      <div class="col-6 col-md-4 col-xl-3">
+        <article class="dashboard-stat-card">
+          <span>{{ label }}</span>
+          <strong>{{ report_status_counts.get(status, 0) }}</strong>
+        </article>
+      </div>
+      {% endfor %}
+      <div class="col-6 col-md-4 col-xl-3">
+        <article class="dashboard-stat-card">
+          <span>Pending Officer access requests</span>
+          <strong>{{ request_counts.pending }}</strong>
+        </article>
+      </div>
+      <div class="col-6 col-md-4 col-xl-3">
+        <article class="dashboard-stat-card">
+          <span>Officer accounts</span>
+          <strong>{{ officer_count }}</strong>
+        </article>
+      </div>
+      <div class="col-6 col-md-4 col-xl-3">
+        <article class="dashboard-stat-card">
+          <span>Active officers</span>
+          <strong>{{ active_officer_count }}</strong>
+        </article>
+      </div>
+    </div>
+
+    <div class="portal-shortcuts mt-4">
+      <a href="#officer-requests">Officer Access Requests ({{ request_counts.pending }} pending)</a>
+      <a href="#community-reports">Community Reports ({{ report_count }})</a>
+      <a href="#community-report-map">Report map ({{ map_reports|length }} locations)</a>
+      <a href="#officer-management">Officer management</a>
+      <a href="{{ url_for('admin.officers') }}">Manage officer accounts</a>
+      <a href="{{ url_for('admin.audit_logs') }}">View all audit logs</a>
+    </div>
+
+    <section class="dashboard-panel mt-5" id="community-report-map">
+      <div class="dashboard-panel-heading">
+        <h2 class="h4 mb-0">Community report locations</h2>
+        <span class="text-secondary">{{ map_reports|length }} mapped reports</span>
+      </div>
+      {% if map_reports %}
+      <div id="officer-issue-map"
+           class="officer-issue-map"
+           role="application"
+           aria-label="Map of submitted Community reports."
+           data-link-label="View report"
+           data-reports='{{ map_reports|tojson|forceescape }}'
+           data-tile-url="{{ map_tile_url }}"
+           data-tile-attribution="{{ map_tile_attribution }}"
+           data-center-latitude="{{ map_default_latitude }}"
+           data-center-longitude="{{ map_default_longitude }}"
+           data-default-zoom="{{ map_default_zoom }}"></div>
+      <p class="map-status mt-2" id="officer-map-status" role="status" aria-live="polite">
+        {{ map_reports|length }} reports with valid coordinates.
+      </p>
+      {% else %}
+      <div class="dashboard-empty-state">
+        <h3 class="h5">No mapped reports yet</h3>
+        <p>Reports with selected latitude and longitude will appear on this map.</p>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="dashboard-panel mt-5" id="community-reports">
+      <div class="dashboard-panel-heading">
+        <h2 class="h4 mb-0">Community Reports</h2>
+        <span class="text-secondary">{{ reports|length }} reports</span>
+      </div>
+      {% if reports %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Report</th>
+              <th>Category</th>
+              <th>Severity</th>
+              <th>Location</th>
+              <th>Image</th>
+              <th>Submitted</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for report in reports %}
+            <tr>
+              <td>
+                <strong>
+                  <a href="{{ url_for('issues.report_detail', issue_id=report.id) }}">{{ report.title }}</a>
+                </strong>
+                <p class="admin-report-description mb-1">{{ report.description[:280] }}{% if report.description|length > 280 %}…{% endif %}</p>
+                {% if report.description|length > 280 %}
+                <details>
+                  <summary>Read full description</summary>
+                  <p>{{ report.description[280:] }}</p>
+                </details>
+                {% endif %}
+              </td>
+              <td>{{ category_labels[report.category] }}</td>
+              <td>{{ report.severity|title }}</td>
+              <td>{% if report.locality %}{{ report.locality }}, {% endif %}{{ report.city }}</td>
+              <td>
+                {% if report.image_key %}
+                <a href="{{ url_for('issues.report_image', issue_id=report.id) }}">
+                  <img class="admin-report-photo"
+                       src="{{ url_for('issues.report_image', issue_id=report.id) }}"
+                       alt="Photograph for {{ report.title }}" loading="lazy">
+                </a>
+                {% else %}
+                <span class="text-secondary">No photo</span>
+                {% endif %}
+              </td>
+              <td>{{ report.created_at.strftime("%Y-%m-%d %H:%M UTC") }}</td>
+              <td>
+                <span class="report-status status-{{ report.status|replace('_', '-') }}">
+                  {{ report.status|replace("_", " ")|title }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="dashboard-empty-state">
+        <h3 class="h5">No Community reports yet</h3>
+        <p>Reports submitted through the Community Portal will appear here.</p>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="dashboard-panel mt-5" id="officer-requests">
+      <div class="dashboard-panel-heading">
+        <h2 class="h4 mb-0">Officer access requests</h2>
+        <span class="text-secondary">
+          {{ request_counts.pending }} pending · {{ request_counts.approved }} approved ·
+          {{ request_counts.rejected }} rejected
+        </span>
+      </div>
+      {% if access_requests %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Applicant</th>
+              <th>Department</th>
+              <th>Designation</th>
+              <th>Reason</th>
+              <th>Submitted</th>
+              <th>Status</th>
+              <th>Review</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for access_request in access_requests %}
+            <tr>
+              <td>
+                <strong>{{ access_request.full_name }}</strong><br>
+                <span class="small text-secondary">{{ access_request.email }}</span>
+              </td>
+              <td>{{ access_request.department }}</td>
+              <td>{{ access_request.designation }}</td>
+              <td>{{ access_request.reason or "—" }}</td>
+              <td>{{ access_request.created_at.strftime("%Y-%m-%d %H:%M UTC") }}</td>
+              <td>
+                <strong>{{ access_request.status|title }}</strong>
+                {% if access_request.reviewer %}
+                <br><span class="small text-secondary">
+                  Decided by {{ access_request.reviewer.display_name }}
+                  {% if access_request.reviewed_at %}on {{ access_request.reviewed_at.strftime("%Y-%m-%d %H:%M UTC") }}{% endif %}
+                </span>
+                {% endif %}
+                {% if access_request.rejection_reason %}
+                <br><span class="small text-secondary">Reason: {{ access_request.rejection_reason }}</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if access_request.status == "pending" %}
+                {% set rejection_form = rejection_forms[access_request.id] %}
+                <div class="d-flex flex-column gap-3">
+                  <form method="post" action="{{ url_for('admin.approve_officer_request', request_id=access_request.id) }}">
+                    {{ approval_form.hidden_tag() }}
+                    <button class="btn btn-sm btn-success" type="submit">Approve</button>
+                  </form>
+                  <form method="post" action="{{ url_for('admin.reject_officer_request', request_id=access_request.id) }}">
+                    {{ rejection_form.hidden_tag() }}
+                    {{ rejection_form.reason.label(class="form-label small") }}
+                    {{ rejection_form.reason(class="form-control form-control-sm", rows="2", maxlength="1000", placeholder="Required reason") }}
+                    {% for error in rejection_form.reason.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    <button class="btn btn-sm btn-outline-danger mt-2" type="submit">Reject request</button>
+                  </form>
+                </div>
+                {% elif access_request.status == "approved" and access_request.account and not access_request.account.is_active %}
+                <form method="post" action="{{ url_for('admin.resend_officer_activation', request_id=access_request.id) }}">
+                  {{ approval_form.hidden_tag() }}
+                  <button class="btn btn-sm btn-outline-primary" type="submit">Resend activation link</button>
+                </form>
+                {% else %}
+                <span class="text-secondary">Reviewed</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="dashboard-empty-state">
+        <h3 class="h5">No officer access requests</h3>
+        <p>New requests will appear here for administrator review.</p>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="dashboard-panel mt-5" id="officer-management">
+      <div class="dashboard-panel-heading">
+        <h2 class="h4 mb-0">Officer management</h2>
+        <a href="{{ url_for('admin.officers') }}">Manage accounts</a>
+      </div>
+      {% if active_officers %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Officer</th><th>Email</th><th>Department / area</th><th>Designation</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for officer in active_officers %}
+            <tr>
+              <td>{{ officer.display_name }}</td>
+              <td>{{ officer.email }}</td>
+              <td>{{ officer.department_area or "—" }}</td>
+              <td>{{ officer.designation or "—" }}</td>
+              <td><span class="text-success">Active</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="dashboard-empty-state">
+        <h3 class="h5">No active Officers yet</h3>
+        <p>Approved applicants appear here after setting up their password and activating their account.</p>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="dashboard-panel mt-5">
+      <div class="dashboard-panel-heading">
+        <h2 class="h4 mb-0">Recent platform activity</h2>
+        <a href="{{ url_for('admin.audit_logs') }}">All activity</a>
+      </div>
+      {% if recent_logs %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>When</th><th>Action</th><th>Actor</th><th>Report</th><th>Details</th></tr></thead>
+          <tbody>
+            {% for entry in recent_logs %}
+            <tr>
+              <td>{{ entry.created_at.strftime("%Y-%m-%d %H:%M UTC") }}</td>
+              <td>{{ entry.action }}</td>
+              <td>{{ entry.actor.display_name if entry.actor else "Account unavailable" }}</td>
+              <td>{{ entry.issue.title if entry.issue else "—" }}</td>
+              <td>{{ entry.details or "—" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="dashboard-empty-state">
+        <h3 class="h5">No platform activity recorded yet</h3>
+        <p>Officer-account and report-workflow actions will appear here.</p>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+{% if map_reports %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/officer-map.js') }}"></script>
+{% endif %}
+{% endblock %}

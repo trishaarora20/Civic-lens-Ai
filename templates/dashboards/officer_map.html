@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Officer map - CivicLens AI{% endblock %}
+{% block navigation %}{% include "partials/officer_navbar.html" %}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin="">
+{% endblock %}
+
+{% block content %}
+<main class="section-block dashboard-page">
+  <div class="container">
+    <a class="small text-decoration-none" href="{{ url_for('officers.dashboard') }}">← Officer dashboard</a>
+    <div class="dashboard-heading mt-3">
+      <div>
+        <span class="eyebrow">Officer portal</span>
+        <h1>Report location map</h1>
+        <p>Filter mapped reports by category, severity, status or locality.</p>
+      </div>
+    </div>
+
+    <form class="officer-map-filters dashboard-panel row g-3 align-items-end"
+          method="get" action="{{ url_for('officers.issue_map') }}">
+      <div class="col-sm-6 col-lg-3">
+        <label class="form-label" for="map-category">Category</label>
+        <select class="form-select" name="category" id="map-category">
+          <option value="">All categories</option>
+          {% for value, label in categories %}
+          <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <label class="form-label" for="map-severity">Severity</label>
+        <select class="form-select" name="severity" id="map-severity">
+          <option value="">All severities</option>
+          {% for value, label in severities %}
+          <option value="{{ value }}" {% if selected_severity == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <label class="form-label" for="map-status">Status</label>
+        <select class="form-select" name="status" id="map-status">
+          <option value="">All statuses</option>
+          {% for value, label in statuses %}
+          <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label class="form-label" for="map-locality">Locality or city</label>
+        <input class="form-control" type="search" name="locality" id="map-locality"
+               value="{{ locality }}" maxlength="120" placeholder="Search locations">
+      </div>
+      <div class="col-lg-2 d-flex gap-2">
+        <button class="btn btn-officer flex-grow-1" type="submit">Filter</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('officers.issue_map') }}">Clear</a>
+      </div>
+    </form>
+
+    <div id="officer-issue-map"
+         class="officer-issue-map mt-4"
+         role="application"
+         aria-label="Map of civic reports for officer review."
+         data-reports='{{ map_reports|tojson|forceescape }}'
+         data-tile-url="{{ map_tile_url }}"
+         data-tile-attribution="{{ map_tile_attribution }}"
+         data-center-latitude="{{ map_default_latitude }}"
+         data-center-longitude="{{ map_default_longitude }}"
+         data-default-zoom="{{ map_default_zoom }}"></div>
+    <p class="map-status mt-2" id="officer-map-status" role="status" aria-live="polite">
+      {% if map_reports %}
+      {{ map_reports|length }} mapped {{ "report" if map_reports|length == 1 else "reports" }} match the selected filters.
+      {% else %}
+      No mapped reports match these filters. Reports without coordinates are not shown.
+      {% endif %}
+    </p>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/officer-map.js') }}"></script>
+{% endblock %}

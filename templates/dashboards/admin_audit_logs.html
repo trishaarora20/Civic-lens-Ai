@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Audit logs - Admin portal{% endblock %}
+{% block navigation %}{% include "partials/admin_navbar.html" %}{% endblock %}
+
+{% block content %}
+<main class="section-block dashboard-page">
+  <div class="container">
+    <a class="small text-decoration-none" href="{{ url_for('admin.dashboard') }}">← Admin dashboard</a>
+    <div class="dashboard-heading mt-3">
+      <div>
+        <span class="eyebrow">Administrator portal</span>
+        <h1>Platform audit logs</h1>
+        <p>Recent officer-account changes and report workflow actions. Showing up to 100 newest entries.</p>
+      </div>
+    </div>
+
+    <section class="dashboard-panel">
+      {% if logs %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>When</th><th>Action</th><th>Actor</th><th>Report</th><th>Details</th></tr></thead>
+          <tbody>
+            {% for entry in logs %}
+            <tr>
+              <td>{{ entry.created_at.strftime("%Y-%m-%d %H:%M UTC") }}</td>
+              <td>{{ entry.action }}</td>
+              <td>{{ entry.actor.display_name if entry.actor else "Account unavailable" }}</td>
+              <td>{{ entry.issue.title if entry.issue else "—" }}</td>
+              <td>{{ entry.details or "—" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="dashboard-empty-state">
+        <h2 class="h4">No audit entries</h2>
+        <p>Platform actions will be listed here as they occur.</p>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</main>
+{% endblock %}

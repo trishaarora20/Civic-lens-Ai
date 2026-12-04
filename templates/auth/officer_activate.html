@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "partials/password_field.html" import password_field %}
+
+{% block title %}Activate Officer Account - CivicLens AI{% endblock %}
+{% block navigation %}{% include "partials/officer_navbar.html" %}{% endblock %}
+
+{% block content %}
+<main class="officer-auth-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-5">
+        <section class="officer-login-card" aria-labelledby="officer-activate-title">
+          <div class="officer-login-card-heading">
+            <span class="officer-brand-mark" aria-hidden="true">CL</span>
+            <div>
+              <span class="eyebrow">Officer portal</span>
+              <h1 id="officer-activate-title">Activate your account</h1>
+            </div>
+          </div>
+          {% if invalid_token %}
+          <div class="alert alert-danger" role="alert">
+            This activation link is invalid, expired or has already been used.
+            Ask an administrator for a new link.
+          </div>
+          {% else %}
+          <p>Choose a password to activate your approved Officer account.</p>
+          <form method="post">
+            {{ form.csrf_token }}
+            {{ form.activation_token(data_fragment_token="token") }}
+            {{ password_field(form.password, "activation-password", "new-password", help_text="At least 12 characters with upper/lowercase letters, a number, and a symbol.") }}
+            {{ password_field(form.confirm_password, "activation-confirm-password", "new-password") }}
+            <button class="btn btn-officer w-100" type="submit">Set password and activate</button>
+          </form>
+          {% endif %}
+          <p class="officer-login-switch">
+            <a href="{{ url_for('auth.officer_login') }}">Officer Login</a>
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

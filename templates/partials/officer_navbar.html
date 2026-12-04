@@ -1,0 +1,26 @@
+<nav class="officer-navbar" aria-label="Officer portal navigation">
+  <div class="container officer-navbar-inner">
+    <a class="officer-brand" href="{{ url_for('officers.dashboard') }}">
+      <span class="officer-brand-mark" aria-hidden="true">CL</span>
+      <span><strong>CivicLens</strong><small>OFFICER PORTAL</small></span>
+    </a>
+    {% if current_user.is_authenticated and current_user.role == "officer" %}
+    <div class="officer-nav-links">
+      <a href="{{ url_for('officers.dashboard') }}">Review queue</a>
+      <a href="{{ url_for('officers.issue_map') }}">Officer map</a>
+      <a href="{{ url_for('issues.public_reports') }}">Public reports</a>
+      <a href="{{ url_for('auth.change_password') }}">Change password</a>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Sign out</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="officer-nav-links">
+      <a href="{{ url_for('auth.officer_login') }}">Officer login</a>
+      <a href="{{ url_for('auth.officer_register') }}">Request access</a>
+      <a class="officer-nav-community" href="{{ url_for('auth.community_login') }}">Community portal</a>
+    </div>
+    {% endif %}
+  </div>
+</nav>

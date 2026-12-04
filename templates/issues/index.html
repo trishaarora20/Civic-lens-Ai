@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Public reports - CivicLens AI{% endblock %}
+
+{% block content %}
+<main class="section-block">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <span class="eyebrow">Community reports</span>
+        <h1 class="h2 fw-bold mt-2 mb-1">Public community feed</h1>
+        <p class="text-secondary mb-0">Recent issues reported by residents.</p>
+      </div>
+      {% if current_user.is_authenticated %}
+      <a class="btn btn-accent" href="{{ url_for('issues.create_report') }}">Report an issue</a>
+      {% else %}
+      <a class="btn btn-accent" href="{{ url_for('auth.community_login') }}">Log in to report</a>
+      {% endif %}
+    </div>
+
+    {% if reports %}
+    <div class="community-feed">
+      {% for report, comment_count in reports %}
+      <article class="report-card">
+        <div class="report-card-media">
+          {% if report.image_key %}
+          <img src="{{ url_for('issues.report_image', issue_id=report.id) }}"
+               alt="Photograph for {{ report.title }}" loading="lazy">
+          {% else %}
+          <div class="report-image-placeholder" role="img" aria-label="No photograph uploaded">
+            <span>No photo provided</span>
+          </div>
+          {% endif %}
+        </div>
+        <div class="report-card-body">
+          <div class="report-card-tags">
+            <span class="report-tag">{{ category_labels[report.category] }}</span>
+            <span class="report-tag report-severity">{{ report.severity|title }}</span>
+            <span class="report-status status-{{ report.status|replace('_', '-') }}">
+              {{ report.status|replace("_", " ")|title }}
+            </span>
+          </div>
+          <h2 class="h4 report-card-title">
+            <a href="{{ url_for('issues.report_detail', issue_id=report.id) }}">{{ report.title }}</a>
+          </h2>
+          <div class="report-description">
+            {% if report.description|length > 280 %}
+            <p>{{ report.description[:280] }}…</p>
+            <details>
+              <summary>Read full description</summary>
+              <p>{{ report.description[280:] }}</p>
+            </details>
+            {% else %}
+            <p>{{ report.description }}</p>
+            {% endif %}
+          </div>
+          <div class="report-author">
+            <span class="report-author-avatar" aria-hidden="true">
+              {{ report.reporter.display_name[:1]|upper }}
+            </span>
+            <span>Reported by <strong>{{ report.reporter.display_name }}</strong></span>
+          </div>
+          <div class="report-card-meta">
+            <span>{{ report.locality ~ ", " if report.locality else "" }}{{ report.city }}</span>
+            <time datetime="{{ report.created_at.isoformat() }}">
+              {{ report.created_at.strftime("%b %d, %Y · %I:%M %p UTC") }}
+            </time>
+          </div>
+          <a class="report-comment-count"
+             href="{{ url_for('issues.report_detail', issue_id=report.id, _anchor='comments') }}">
+            {{ comment_count }} {{ "comment" if comment_count == 1 else "comments" }}
+          </a>
+          <a class="report-card-link"
+             href="{{ url_for('issues.report_detail', issue_id=report.id) }}">
+            View report <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <section class="feed-empty-state">
+      <div class="empty-state-icon" aria-hidden="true">+</div>
+      <h2>No community reports yet</h2>
+      <p>When residents submit a civic issue, it will appear here.</p>
+      {% if current_user.is_authenticated %}
+      <a class="btn btn-accent" href="{{ url_for('issues.create_report') }}">Submit the first report</a>
+      {% else %}
+      <a class="btn btn-accent" href="{{ url_for('auth.community_login') }}">Log in to submit a report</a>
+      {% endif %}
+    </section>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

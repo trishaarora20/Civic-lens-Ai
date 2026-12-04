@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Community map - CivicLens AI{% endblock %}
+
+{% block head %}
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin="">
+{% endblock %}
+
+{% block content %}
+<main class="section-block dashboard-page">
+  <div class="container">
+    <a class="small text-decoration-none" href="{{ url_for('community.dashboard') }}">← Community dashboard</a>
+    <div class="dashboard-heading mt-3">
+      <div>
+        <span class="eyebrow">Community member portal</span>
+        <h1>Community issue map</h1>
+        <p>Explore reports that include a selected issue location. Markers are approximate for privacy.</p>
+      </div>
+    </div>
+
+    {% if map_reports %}
+    <div id="community-issue-map"
+         class="community-issue-map"
+         role="application"
+         aria-label="Map of approximate public civic issue locations."
+         data-reports='{{ map_reports|tojson|forceescape }}'
+         data-tile-url="{{ map_tile_url }}"
+         data-tile-attribution="{{ map_tile_attribution }}"
+         data-center-latitude="{{ map_default_latitude }}"
+         data-center-longitude="{{ map_default_longitude }}"
+         data-default-zoom="{{ map_default_zoom }}"></div>
+    <p class="map-status mt-2" id="community-map-status" role="status" aria-live="polite">
+      {{ map_reports|length }} mapped {{ "report" if map_reports|length == 1 else "reports" }}.
+      Marker coordinates are rounded to approximately 100 metres.
+    </p>
+    {% else %}
+    <div class="dashboard-empty-state mt-4">
+      <h2 class="h4">No mapped reports yet</h2>
+      <p>Reports appear here when a community member selects an issue location.</p>
+      <a href="{{ url_for('issues.public_reports') }}">Browse public reports</a>
+    </div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+{% if map_reports %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/community-map.js') }}"></script>
+{% endif %}
+{% endblock %}

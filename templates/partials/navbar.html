@@ -1,0 +1,94 @@
+<nav class="navbar navbar-expand-lg navbar-dark civic-navbar sticky-top">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('frontend.landing') }}" aria-label="CivicLens AI home">
+      <span class="brand-mark" aria-hidden="true">
+        <span></span>
+      </span>
+      <span>
+        <strong>CivicLens</strong>
+        <small>AI</small>
+      </span>
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+            data-bs-target="#primaryNavigation" aria-controls="primaryNavigation"
+            aria-expanded="false" aria-label="Toggle navigation">
+      <span class="menu-icon" aria-hidden="true"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="primaryNavigation">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('frontend.landing') }}#platform">Platform</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('frontend.landing') }}#features">Features</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('frontend.landing') }}#pilot">Kota pilot</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('issues.public_reports') }}">Public reports</a>
+        </li>
+        {% if not current_user.is_authenticated %}
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('auth.officer_register') }}">Officer access request</a>
+        </li>
+        {% endif %}
+        {% if current_user.is_authenticated and current_user.role == "resident" %}
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('issues.my_reports') }}">My reports</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('community.dashboard') }}">Community dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('community.issue_map') }}">Community map</a>
+        </li>
+        {% elif current_user.is_authenticated and current_user.role == "officer" %}
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('officers.dashboard') }}">Officer dashboard</a>
+        </li>
+        {% elif current_user.is_authenticated and current_user.role == "administrator" %}
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('admin.dashboard') }}">Admin dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('admin.officers') }}">Manage officers</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('admin.audit_logs') }}">Audit logs</a>
+        </li>
+        {% endif %}
+        <li class="nav-item">
+          {% if current_user.is_authenticated %}
+          <a class="nav-link nav-login" href="{{ url_for('auth.account') }}">My account</a>
+          {% else %}
+          <a class="nav-link nav-login" href="{{ url_for('auth.community_login') }}">Community login</a>
+          {% endif %}
+        </li>
+        {% if admin_setup_available|default(false) %}
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('auth.admin_setup') }}">Create Admin account</a>
+        </li>
+        {% endif %}
+        <li class="nav-item">
+          {% if current_user.is_authenticated %}
+            {% if current_user.role == "resident" %}
+          <a class="btn btn-outline-light btn-sm px-3 me-lg-2"
+             href="{{ url_for('issues.create_report') }}">Report an issue</a>
+            {% endif %}
+          <form method="post" action="{{ url_for('auth.logout') }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-accent btn-sm px-3" type="submit">Log out</button>
+          </form>
+          {% else %}
+          <a class="btn btn-outline-light btn-sm px-3 me-lg-2"
+             href="{{ url_for('auth.officer_login') }}">Officer login</a>
+          <a class="btn btn-outline-light btn-sm px-3 me-lg-2"
+             href="{{ url_for('auth.admin_login') }}">Admin login</a>
+          <a class="btn btn-accent btn-sm px-3" href="{{ url_for('auth.community_register') }}">Community registration</a>
+          {% endif %}
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>

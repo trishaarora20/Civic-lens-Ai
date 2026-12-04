@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Server error - CivicLens AI{% endblock %}
+{% block content %}
+<main class="auth-section">
+  <div class="container text-center">
+    <h1>We could not complete that request</h1>
+    <p>Please try again.</p>
+    <a class="btn btn-accent" href="{{ url_for('frontend.landing') }}">Return home</a>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Officer dashboard - CivicLens AI{% endblock %}
+{% block navigation %}{% include "partials/officer_navbar.html" %}{% endblock %}
+
+{% block content %}
+<main class="section-block dashboard-page">
+  <div class="container">
+    <div class="dashboard-heading">
+      <div>
+        <span class="eyebrow">Officer portal</span>
+        <h1>Report review queue</h1>
+        <p>Review community reports and record transparent status updates.</p>
+        {% if current_user.department_area %}
+        <p class="small text-secondary mb-0">Assigned department / area: {{ current_user.department_area }}</p>
+        {% endif %}
+        <a class="btn btn-outline-primary mt-2" href="{{ url_for('officers.issue_map') }}">Open officer map</a>
+      </div>
+    </div>
+
+    <div class="row g-3 dashboard-stat-grid">
+      <div class="col-6 col-md-4 col-lg-2">
+        <article class="dashboard-stat-card">
+          <span>Total reports</span>
+          <strong>{{ total_reports }}</strong>
+        </article>
+      </div>
+      {% for status, label in [
+        ("pending", "Pending"),
+        ("under_review", "Under Review"),
+        ("approved", "Approved"),
+        ("in_progress", "In Progress"),
+        ("resolved", "Resolved"),
+        ("rejected", "Rejected")
+      ] %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <article class="dashboard-stat-card">
+          <span>{{ label }}</span>
+          <strong>{{ status_counts.get(status, 0) }}</strong>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+
+    <section class="dashboard-panel mt-4">
+      <div class="dashboard-panel-heading">
+        <h2 class="h4 mb-0">Reports for review</h2>
+        <span class="text-secondary">{{ reports|length }} shown</span>
+      </div>
+      {% if reports %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>ID / title</th><th>Category</th><th>Severity</th>
+              <th>Location</th><th>Submitted</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for report in reports %}
+            <tr>
+              <td><span class="text-secondary">#{{ report.id }}</span><br>{{ report.title }}</td>
+              <td>{{ report.category|replace("_", " ")|title }}</td>
+              <td>{{ report.severity|title }}</td>
+              <td>{% if report.locality %}{{ report.locality }}, {% endif %}{{ report.city }}</td>
+              <td>{{ report.created_at.strftime("%Y-%m-%d %H:%M UTC") }}</td>
+              <td>
+                <span class="report-status status-{{ report.status|replace('_', '-') }}">
+                  {{ report.status|replace("_", " ")|title }}
+                </span>
+              </td>
+              <td class="text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary"
+                   href="{{ url_for('issues.report_detail', issue_id=report.id) }}">View</a>
+                <a class="btn btn-sm btn-outline-primary"
+                   href="{{ url_for('officers.review_report', issue_id=report.id) }}">Review</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="dashboard-empty-state">
+        <h3 class="h5">No reports to review</h3>
+        <p>New community reports will appear here.</p>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</main>
+{% endblock %}

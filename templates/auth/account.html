@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}My account - CivicLens AI{% endblock %}
+
+{% block content %}
+<main class="auth-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="auth-card">
+          <span class="eyebrow">Account</span>
+          <h1>{{ current_user.first_name }} {{ current_user.last_name }}</h1>
+          <p class="text-secondary">{{ current_user.email }}</p>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-accent" type="submit">Log out</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

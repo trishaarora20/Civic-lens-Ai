@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "partials/password_field.html" import password_field %}
+
+{% block title %}Create Admin Account - CivicLens AI{% endblock %}
+
+{% block content %}
+<main class="auth-section admin-auth-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6 col-xl-5">
+        <section class="auth-card" aria-labelledby="admin-setup-title">
+          <div class="auth-heading">
+            <span class="eyebrow">One-time administrator setup</span>
+            <h1 id="admin-setup-title">Create Admin Account</h1>
+            <p>This setup is available only until the first Admin account is created.</p>
+          </div>
+          {% for category, message in get_flashed_messages(with_categories=true) %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }}">{{ message }}</div>
+          {% endfor %}
+          <form method="post">
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+              {{ form.full_name.label(class="form-label") }}
+              {{ form.full_name(class="form-control", autocomplete="name", maxlength="160") }}
+              {% for error in form.full_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+              {{ form.email.label(class="form-label") }}
+              {{ form.email(class="form-control", autocomplete="email", maxlength="255") }}
+              {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+            {{ password_field(form.setup_secret, "admin-setup-secret", "off", "Enter the setup secret from your environment") }}
+            {{ password_field(form.password, "admin-setup-password", "new-password", "Create a strong password", "Use 12-128 characters with upper/lowercase letters, a number, and a symbol.") }}
+            {{ password_field(form.confirm_password, "admin-setup-confirm-password", "new-password", "Confirm your password") }}
+            <button class="btn btn-accent w-100" type="submit">Create Admin Account</button>
+          </form>
+          <p class="auth-switch">
+            Already set up?
+            <a href="{{ url_for('auth.admin_login') }}">Admin Login</a>
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

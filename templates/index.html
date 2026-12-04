@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}CivicLens AI - Kota{% endblock %}
+
+{% block content %}
+<main>
+  <section class="hero-section" id="platform">
+    <div class="hero-grid"></div>
+    <div class="container position-relative">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7">
+          <div class="pilot-label mb-4">Kota, Rajasthan · Pilot platform</div>
+          <h1>Make local civic issues <span>visible and actionable.</span></h1>
+          <p class="hero-copy">
+            CivicLens AI helps residents organize community issues, share clear locations,
+            and track public reporting progress in one accessible platform.
+          </p>
+          <div class="d-flex flex-wrap gap-3 mt-4">
+            <a class="btn btn-accent btn-lg" href="{{ url_for('auth.community_register') }}">Create an account</a>
+            <a class="btn btn-outline-light btn-lg" href="#features">Explore features</a>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="report-preview" aria-label="Illustration of a civic issue report interface">
+            <div class="preview-toolbar">
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+              <span class="preview-title">Issue overview</span>
+            </div>
+            <div class="preview-map">
+              <span class="map-route route-one"></span>
+              <span class="map-route route-two"></span>
+              <span class="map-pin pin-one"></span>
+              <span class="map-pin pin-two"></span>
+              <span class="map-pin pin-three"></span>
+            </div>
+            <div class="preview-card">
+              <div>
+                <span class="status-chip">Report status</span>
+                <strong>Community issue</strong>
+              </div>
+              <span class="preview-count">Location based</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="portals">
+    <div class="container">
+      <div class="section-heading text-center mx-auto">
+        <span class="eyebrow">Choose your portal</span>
+        <h2>Sign in to CivicLens AI</h2>
+        <p>Each portal provides access for its own account type.</p>
+      </div>
+      <div class="row g-4 mt-2">
+        <div class="col-md-4">
+          <article class="feature-card h-100">
+            <span class="feature-number">Community</span>
+            <h3>Community Portal</h3>
+            <p>Submit reports, follow progress and join the community discussion.</p>
+            <a class="btn btn-accent" href="{{ url_for('auth.community_login') }}">Community Login</a>
+          </article>
+        </div>
+        <div class="col-md-4">
+          <article class="feature-card h-100">
+            <span class="feature-number">Officer</span>
+            <h3>Officer Portal</h3>
+            <p>Review community reports and record progress updates.</p>
+            <a class="btn btn-officer" href="{{ url_for('auth.officer_login') }}">Officer Login</a>
+            <a class="d-block mt-3 fw-bold" href="{{ url_for('auth.officer_register') }}">Request Officer Access</a>
+          </article>
+        </div>
+        <div class="col-md-4">
+          <article class="feature-card h-100">
+            <span class="feature-number">Admin</span>
+            <h3>Admin Portal</h3>
+            <p>Manage Officer access requests, accounts and platform reports.</p>
+            <a class="btn btn-outline-primary" href="{{ url_for('auth.admin_login') }}">Admin Login</a>
+            {% if admin_setup_available %}
+            <a class="d-block mt-3 fw-bold" href="{{ url_for('auth.admin_setup') }}">Create the first Admin account</a>
+            {% endif %}
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="features">
+    <div class="container">
+      <div class="section-heading text-center mx-auto">
+        <span class="eyebrow">Built for clearer reporting</span>
+        <h2>A complete civic issue workflow</h2>
+        <p>One focused platform for residents to document, discover and prioritize local concerns.</p>
+      </div>
+      <div class="row g-4 mt-2">
+        <div class="col-md-6 col-lg-3">
+          <article class="feature-card">
+            <span class="feature-number">01</span>
+            <h3>Report clearly</h3>
+            <p>Add a description, issue category, photograph and precise location.</p>
+          </article>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <article class="feature-card">
+            <span class="feature-number">02</span>
+            <h3>Discover issues</h3>
+            <p>Explore public reports with category, status and map-based views.</p>
+          </article>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <article class="feature-card">
+            <span class="feature-number">03</span>
+            <h3>Stay informed</h3>
+            <p>Follow issue progress and view transparent updates from the platform.</p>
+          </article>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <article class="feature-card">
+            <span class="feature-number">04</span>
+            <h3>Community priority</h3>
+            <p>Upvotes and severity will help surface recurring local concerns.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block section-muted" id="pilot">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-5">
+          <span class="eyebrow">Kota pilot</span>
+          <h2>Designed around the city's real reporting needs.</h2>
+          <p class="section-copy">
+            Begin with Kota while keeping the platform configurable for future cities.
+            CivicLens AI is independent and does not imply direct submission to government offices.
+          </p>
+        </div>
+        <div class="col-lg-7">
+          <div class="pilot-panel">
+            <div class="pilot-stat">
+              <span>Pilot city</span>
+              <strong>Kota</strong>
+            </div>
+            <div class="pilot-stat">
+              <span>Core categories</span>
+              <strong>7</strong>
+            </div>
+            <div class="pilot-stat">
+              <span>Public purpose</span>
+              <strong>Clarity</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

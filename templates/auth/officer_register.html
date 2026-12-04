@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "partials/password_field.html" import password_field %}
+
+{% block title %}Request Officer Access - CivicLens AI{% endblock %}
+{% block navigation %}{% include "partials/officer_navbar.html" %}{% endblock %}
+
+{% block content %}
+<main class="officer-auth-section">
+  <div class="container">
+    <div class="officer-auth-layout">
+      <section class="officer-auth-intro">
+        <span class="officer-kicker">CivicLens · officer access request</span>
+        <h1>Request Officer Access</h1>
+        <p>Submit your details for administrator review. This form does not create an active account.</p>
+        <ul>
+          <li>Administrator approval is required before sign-in.</li>
+          <li>If approved, set your password using a one-time activation link.</li>
+          <li>Your application is handled internally by CivicLens administrators.</li>
+        </ul>
+      </section>
+      <section class="officer-login-card" aria-labelledby="officer-register-title">
+        <div class="officer-login-card-heading">
+          <span class="officer-brand-mark" aria-hidden="true">CL</span>
+          <div>
+            <span class="eyebrow">Officer portal</span>
+            <h2 id="officer-register-title">Submit access request</h2>
+          </div>
+        </div>
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else category }}">{{ message }}</div>
+        {% endfor %}
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.full_name.label(class="form-label") }}
+            {{ form.full_name(class="form-control", autocomplete="name", maxlength="160") }}
+            {% for error in form.full_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ form.email.label(class="form-label") }}
+            {{ form.email(class="form-control", autocomplete="email", maxlength="255") }}
+            {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6 mb-3">
+              {{ form.department.label(class="form-label") }}
+              {{ form.department(class="form-control", maxlength="120") }}
+              {% for error in form.department.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6 mb-3">
+              {{ form.designation.label(class="form-label") }}
+              {{ form.designation(class="form-control", maxlength="120") }}
+              {% for error in form.designation.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+          <div class="mb-3">
+            {{ form.reason.label(class="form-label") }}
+            {{ form.reason(class="form-control", rows="4", maxlength="2000") }}
+            {% for error in form.reason.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          <button class="btn btn-officer w-100" type="submit">Submit access request</button>
+        </form>
+        <p class="officer-login-switch">
+          Already have approved access?
+          <a href="{{ url_for('auth.officer_login') }}">Officer Login</a>
+        </p>
+      </section>
+    </div>
+  </div>
+</main>
+{% endblock %}

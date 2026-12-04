@@ -1,0 +1,25 @@
+<nav class="admin-navbar" aria-label="Administrator portal navigation">
+  <div class="container admin-navbar-inner">
+    <a class="admin-brand" href="{{ url_for('admin.dashboard') }}">
+      <span class="admin-brand-mark" aria-hidden="true">CL</span>
+      <span><strong>CivicLens</strong><small>ADMINISTRATION</small></span>
+    </a>
+    {% if current_user.is_authenticated and current_user.role == "administrator" %}
+    <div class="admin-nav-links">
+      <a href="{{ url_for('admin.dashboard') }}">Overview</a>
+      <a href="{{ url_for('admin.dashboard') }}#officer-requests">Access requests</a>
+      <a href="{{ url_for('admin.officers') }}">Officer accounts</a>
+      <a href="{{ url_for('admin.audit_logs') }}">Audit logs</a>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Sign out</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="admin-nav-links">
+      <a href="{{ url_for('auth.admin_login') }}">Administrator sign in</a>
+      <a href="{{ url_for('auth.community_login') }}">Community portal</a>
+    </div>
+    {% endif %}
+  </div>
+</nav>

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "partials/password_field.html" import password_field %}
+
+{% block title %}Community login - CivicLens AI{% endblock %}
+
+{% block content %}
+<main class="auth-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-5 col-xl-4">
+        <div class="auth-card">
+          <div class="auth-heading">
+            <span class="eyebrow">Community access</span>
+            <h1>Community login</h1>
+            <p>Log in to manage your civic reports.</p>
+          </div>
+          {% for category, message in get_flashed_messages(with_categories=true) %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else category }}">{{ message }}</div>
+          {% endfor %}
+          <form method="post">
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+              {{ form.email.label(class="form-label") }}
+              {{ form.email(class="form-control", placeholder="you@example.com") }}
+              {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+            {{ password_field(form.password, "login-password", "current-password", "Enter your password") }}
+            <div class="mb-3">
+              <div class="text-end mt-2">
+                <a class="small fw-bold text-decoration-none" href="{{ url_for('auth.forgot_password') }}">Forgot Password?</a>
+              </div>
+            </div>
+            <button class="btn btn-accent w-100" type="submit">Log in</button>
+          </form>
+          <p class="auth-switch">
+            New to CivicLens?
+            <a href="{{ url_for('auth.community_register') }}">Create a community account</a>
+          </p>
+          <p class="auth-switch mt-2">
+            CivicLens officer?
+            <a href="{{ url_for('auth.officer_login') }}">Officer login</a>
+          </p>
+          <p class="auth-switch mt-2">
+            CivicLens administrator?
+            <a href="{{ url_for('auth.admin_login') }}">Admin login</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}
